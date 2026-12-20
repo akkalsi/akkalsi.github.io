@@ -1,0 +1,152 @@
+/* ==========================================================================
+   Site analysis viewer (hero). The drawing itself is in js/site.js.
+   ========================================================================== */
+
+.viewer {
+  position: relative;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+}
+
+.viewer-head,
+.viewer-foot {
+  display: flex; align-items: center; gap: 0.65rem;
+  padding: 0.75rem 1rem;
+  font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.09em;
+  text-transform: uppercase; color: var(--muted);
+}
+.viewer-head { border-bottom: 1px solid var(--line); }
+.viewer-head > *, .viewer-foot > * { white-space: nowrap; }
+.viewer-foot { border-top: 1px solid var(--line); }
+
+.live-dot {
+  width: 7px; height: 7px; border-radius: 50%; flex: none;
+  background: var(--amber);
+  animation: livePulse 2.2s ease-out infinite;
+}
+@keyframes livePulse {
+  0%   { box-shadow: 0 0 0 0 rgba(242, 180, 65, 0.6); }
+  100% { box-shadow: 0 0 0 9px rgba(242, 180, 65, 0); }
+}
+.viewer-sub { opacity: 0.75; }
+.viewer-sub::before { content: "/"; margin-right: 0.65rem; opacity: 0.5; }
+
+.viewer-head, .viewer-foot { padding: 0.85rem 1.4rem; font-size: 0.74rem; }
+
+.viewer-body { display: grid; grid-template-columns: 1fr 290px; }
+.viewer-stage { position: relative; height: clamp(420px, 44vw, 620px); }
+
+/* Steps of the analysis, lit up in time with the animation */
+.viewer-steps {
+  list-style: none; margin: 0; padding: 1.6rem 1.5rem;
+  border-left: 1px solid var(--line);
+  display: flex; flex-direction: column; justify-content: center; gap: 0.35rem;
+}
+.viewer-steps li {
+  position: relative;
+  display: grid; grid-template-columns: 2.2rem 1fr; column-gap: 0.4rem;
+  padding: 0.75rem 0 0.75rem 0.9rem;
+  opacity: 0.35;
+  transition: opacity 0.6s var(--ease-out);
+}
+.viewer-steps li::before {
+  content: ""; position: absolute; left: 0; top: 0.8rem; bottom: 0.8rem; width: 2px; border-radius: 2px;
+  background: var(--line);
+  transition: background-color 0.4s;
+}
+.viewer-steps li.is-done { opacity: 1; }
+.viewer-steps li.is-done::before { background: var(--green-2); }
+.viewer-steps li.is-current::before { background: var(--amber); }
+.vs-num {
+  grid-row: span 2;
+  font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.06em; color: var(--muted);
+  padding-top: 0.2rem;
+}
+.vs-name { font-family: var(--font-title); font-weight: 600; font-size: 1.05rem; color: var(--ink); line-height: 1.3; }
+.vs-val { font-size: 0.86rem; color: var(--muted); line-height: 1.4; }
+#siteCanvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  cursor: grab; touch-action: pan-y;
+}
+#siteCanvas:active { cursor: grabbing; }
+
+/* Labels pinned to points in the 3D scene */
+.viewer-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.vlabel {
+  position: absolute; left: 0; top: 0;
+  font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.07em;
+  text-transform: uppercase; white-space: nowrap;
+  color: var(--ink);
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-out);
+}
+.vlabel.is-on { opacity: 1; }
+/* The proposed building's label stands out from the survey labels */
+.vlabel--accent .vlabel-text {
+  background: var(--amber); border-color: transparent; color: #2A2410; font-weight: 600;
+  box-shadow: 0 6px 16px -6px rgba(242, 180, 65, 0.8);
+}
+.vlabel--accent .vlabel-line { background: var(--amber); opacity: 1; height: 22px; }
+.vlabel--accent .vlabel-text { bottom: 25px; }
+/* The text box sits above its anchor, joined by a short leader line and dot */
+.vlabel-text {
+  position: absolute; left: 0; bottom: 18px;
+  transform: translateX(-50%);
+  padding: 0.3rem 0.6rem; border-radius: 7px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid var(--line);
+}
+.vlabel-line {
+  position: absolute; left: -0.5px; bottom: 3px; width: 1px; height: 15px;
+  background: var(--muted); opacity: 0.6;
+}
+.vlabel-dot {
+  position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber) 25%, transparent);
+}
+
+/* Elevation legend */
+.ramp {
+  flex: 0 1 110px; height: 6px; border-radius: 3px;
+  background: linear-gradient(90deg, #4E7C6A, #7FA48E, #C9B07A, #D99A3A, #C46F4B);
+}
+[data-theme="dark"] .ramp {
+  background: linear-gradient(90deg, #4F8E77, #8FBF9F, #D9C38A, #F2B441, #E8926B);
+}
+.viewer-hint { margin-left: auto; }
+.viewer-btn {
+  font: inherit; letter-spacing: inherit; text-transform: inherit;
+  color: var(--ink); background: transparent;
+  border: 1px solid var(--line); border-radius: 999px;
+  padding: 0.25rem 0.7rem; cursor: pointer;
+  transition: border-color 0.3s, background-color 0.3s;
+}
+.viewer-btn:hover { border-color: var(--amber); background: var(--amber-soft); }
+
+@media (max-width: 980px) {
+  .viewer-body { grid-template-columns: 1fr; }
+  .viewer-stage { height: clamp(320px, 72vw, 560px); }
+  .viewer-steps {
+    border-left: 0; border-top: 1px solid var(--line);
+    flex-direction: row; flex-wrap: wrap; justify-content: flex-start; gap: 0.2rem 1.2rem; padding: 1rem 1.4rem;
+  }
+  .viewer-steps li { padding: 0.35rem 0 0.35rem 0.8rem; grid-template-columns: auto 1fr; }
+  .viewer-steps li::before { top: 0.4rem; bottom: 0.4rem; }
+  .vs-num { grid-row: auto; padding-top: 0.15rem; }
+  .vs-name { font-size: 0.95rem; }
+  .vs-val { display: none; }
+}
+@media (max-width: 620px) {
+  .viewer-head, .viewer-foot { padding: 0.75rem 1rem; font-size: 0.68rem; }
+  .viewer-sub, .viewer-hint { display: none; }
+  .viewer-head > .viewer-title { white-space: normal; line-height: 1.5; min-width: 0; }
+  .viewer-btn { margin-left: auto; }
+  .viewer-stage { height: clamp(280px, 80vw, 400px); }
+  .vlabel { font-size: 0.62rem; }
+}

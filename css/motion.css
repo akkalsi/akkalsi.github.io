@@ -1,0 +1,164 @@
+/* ==========================================================================
+   Extra motion layer. Loaded after styles.css.
+   Everything here is switched off by the reduced-motion rule in styles.css.
+   ========================================================================== */
+
+/* ---------- Scroll progress bar ---------- */
+.progress-bar {
+  position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 60;
+  background: linear-gradient(90deg, var(--amber), var(--green-2));
+  transform-origin: left; transform: scaleX(var(--p, 0));
+  box-shadow: 0 0 12px rgba(242, 180, 65, 0.6);
+  pointer-events: none;
+}
+
+/* ---------- Hero headline: word-by-word entrance ---------- */
+.split-word {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.45em) rotate(4deg);
+  transform-origin: 0 100%;
+  animation: wordIn 0.9s var(--ease-out) forwards;
+  animation-delay: calc(var(--i, 0) * 70ms + 250ms);
+}
+@keyframes wordIn {
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Hero illustration: sun rays, clouds, driving car ---------- */
+.sun-rays {
+  fill: none; stroke: var(--amber); stroke-width: 3; stroke-linecap: round;
+  transform-origin: 352px 70px;
+  animation: spin 36s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.cloud { fill: var(--green-soft); opacity: 0.9; animation: cloudDrift 12s ease-in-out infinite alternate; }
+.cloud-2 { animation-duration: 16s; animation-delay: -6s; }
+@keyframes cloudDrift {
+  from { transform: translateX(-10px); }
+  to   { transform: translateX(14px); }
+}
+
+.car { animation: drive 9s ease-in-out infinite; }
+.car .body { fill: var(--amber); }
+.car .glass { fill: var(--amber-soft); }
+.car .wheel { fill: #111; }
+@keyframes drive {
+  0%, 10%  { transform: translateX(0); }
+  45%, 55% { transform: translateX(290px); }
+  90%, 100% { transform: translateX(0); }
+}
+
+/* House roof gently breathes once it has landed */
+.lot .house { animation: rise 1s 0.25s var(--ease-spring) both, sway 6s 1.4s ease-in-out infinite; }
+@keyframes sway { 0%, 100% { transform: none; } 50% { transform: translateY(-2px); } }
+
+/* ---------- Stats: progress line draws under each figure ---------- */
+.stat { position: relative; overflow: hidden; }
+.stat::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+  background: linear-gradient(90deg, var(--amber), var(--green-2));
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 1.6s var(--ease-out) 0.3s;
+}
+.stat.is-visible::after { transform: scaleX(1); }
+
+/* ---------- Cards: cursor spotlight ---------- */
+.card { position: relative; overflow: hidden; }
+.card::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(242, 180, 65, 0.18), transparent 60%);
+  opacity: 0; transition: opacity 0.5s;
+}
+.card:hover::before { opacity: 1; }
+.card > * { position: relative; }
+
+/* ---------- Steps: number badge rings out on entry ---------- */
+.step.is-visible .step-num { animation: ring 2.6s 0.8s ease-out 2; }
+@keyframes ring {
+  0%   { box-shadow: 0 0 0 0 rgba(242, 180, 65, 0.65); }
+  100% { box-shadow: 0 0 0 18px rgba(242, 180, 65, 0); }
+}
+
+/* ---------- Services: icon wiggle on hover ---------- */
+.service:hover .service-icon svg { animation: wiggle 0.7s var(--ease-spring); }
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-9deg); }
+  60% { transform: rotate(6deg); }
+}
+
+/* ---------- Primary button: light sweep on hover ---------- */
+.btn-primary { position: relative; overflow: hidden; isolation: isolate; }
+.btn-primary::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; z-index: -1;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.8s var(--ease-out);
+}
+.btn-primary:hover::after { left: 120%; }
+
+/* ---------- Experience chips: staggered pop-in ---------- */
+.chips li { opacity: 0; }
+.two-col > .reveal.is-visible .chips li {
+  animation: popIn 0.7s var(--ease-spring) forwards;
+  animation-delay: calc(var(--k, 0) * 90ms + 450ms);
+}
+.chips li:nth-child(1) { --k: 0; }
+.chips li:nth-child(2) { --k: 1; }
+.chips li:nth-child(3) { --k: 2; }
+.chips li:nth-child(4) { --k: 3; }
+.chips li:nth-child(5) { --k: 4; }
+.chips li:nth-child(6) { --k: 5; }
+@keyframes popIn {
+  0%   { opacity: 0; transform: translateY(12px) scale(0.85); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* ---------- Timeline: line fills as you scroll; dots pulse ---------- */
+.timeline::before {
+  transform-origin: top;
+  transform: scaleY(var(--tl, 0));
+  transition: transform 0.15s linear;
+}
+.timeline.is-visible .tl-dot { animation: dotPulse 2.8s ease-out infinite; }
+.timeline .tl-item:nth-child(2) .tl-dot { animation-delay: 0.7s; }
+.timeline .tl-item:nth-child(3) .tl-dot { animation-delay: 1.4s; }
+.timeline .tl-item:nth-child(4) .tl-dot { animation-delay: 2.1s; }
+@keyframes dotPulse {
+  0%   { box-shadow: 0 0 0 0 rgba(242, 180, 65, 0.55); }
+  70%  { box-shadow: 0 0 0 9px rgba(242, 180, 65, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(242, 180, 65, 0); }
+}
+
+/* ---------- Header nav: active section marker ---------- */
+.site-nav a.is-active { color: var(--ink); }
+.site-nav a.is-active::after { clip-path: inset(0 0 0 0); }
+
+/* ---------- Quote card: soft breathing glow ---------- */
+.quote { position: relative; }
+.quote::after {
+  content: ""; position: absolute; right: -40px; bottom: -40px; width: 180px; height: 180px;
+  border-radius: 50%; background: radial-gradient(circle, rgba(242, 180, 65, 0.35), transparent 70%);
+  animation: breathe 6s ease-in-out infinite; pointer-events: none;
+}
+@keyframes breathe {
+  0%, 100% { transform: scale(1); opacity: 0.7; }
+  50%      { transform: scale(1.25); opacity: 1; }
+}
+
+/* ---------- Contact: arrow nudge on link hover ---------- */
+.contact-link svg { transition: transform 0.4s var(--ease-spring); }
+.contact-link:hover svg { transform: rotate(-12deg) scale(1.1); }
+
+/* ---------- Footer back-to-top: bounce on hover ---------- */
+.site-footer a[href="#top"]:hover { animation: bounceUp 0.6s var(--ease-spring); }
+@keyframes bounceUp {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-6px); }
+  70% { transform: translateY(2px); }
+}
+
+/* ---------- Magnetic button transition (position set by motion.js) ---------- */
+.btn { will-change: transform; }
